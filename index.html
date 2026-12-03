@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Builty Brokery &amp; Parchi Tally</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 1.35rem; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+    .btn { background: var(--accent); color: #061320; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+    .btn.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn.ok { background: var(--ok); color: #052e16; }
+    .btn.danger { background: var(--danger); color: #fff; }
+    .btn.small { padding: 5px 9px; font-size: 0.78rem; }
+
+    .alert-box {
+      border-radius: 10px; padding: 12px 14px; margin-bottom: 16px;
+      border: 1px solid rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.12);
+      display: none;
+    }
+    .alert-box.show { display: block; }
+    .alert-box.warn-only { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); }
+    .alert-title { font-weight: 700; margin-bottom: 6px; font-size: 0.95rem; }
+    .alert-list { margin: 0; padding-left: 18px; font-size: 0.86rem; }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .stat .label { color: var(--muted); font-size: 0.78rem; }
+    .stat .val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1.65fr; gap: 14px; align-items: start; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .card h2 { margin: 0 0 12px 0; font-size: 1rem; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.78rem; color: var(--muted); }
+    input, select {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 0.88rem; width: 100%;
+    }
+    .calc-box {
+      background: var(--card-2); border: 1px dashed var(--border); border-radius: 8px;
+      padding: 10px; margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.85rem;
+    }
+    .calc-box strong { display: block; font-size: 1rem; margin-top: 2px; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 8px 7px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.45); }
+
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .b-overdue { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .b-today { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .b-soon { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .b-pending { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+    .b-paid { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+
+    .actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .btn, .alert-box, .card:first-child, .toolbar { display: none !important; }
+      .card { border: none; padding: 0; }
+      th, td { border-color: #ccc; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>Builty Brokery &amp; Parchi Tally</h1>
+        <div class="sub" id="todayLabel"></div>
+      </div>
+      <div class="actions">
+        <button class="btn secondary small" onclick="requestNotifyPermission()">Enable Alerts</button>
+        <button class="btn secondary small" onclick="exportData()">Backup JSON</button>
+        <button class="btn secondary small" onclick="window.print()">Print</button>
+      </div>
+    </div>
+
+    <div id="alertBanner" class="alert-box">
+      <div class="alert-title" id="alertTitle"></div>
+      <ul class="alert-list" id="alertList"></ul>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Pending Wasooli (Adde Se)</div>
+        <div class="val" id="stPending">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Total Commission</div>
+        <div class="val" id="stCommission">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Gaari Walon Ko Payout</div>
+        <div class="val" id="stPayout">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Due Today / Overdue</div>
+        <div class="val" id="stAlerts">0</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>New Builty / Parchi Entry</h2>
+        <form id="entryForm" onsubmit="addEntry(event)">
+          <div class="form-grid">
+            <div class="field">
+              <label>Builty No. *</label>
+              <input type="text" id="builtyNo" required placeholder="e.g. BLT-104" />
+            </div>
+            <div class="field">
+              <label>Parchi No.</label>
+              <input type="text" id="parchiNo" placeholder="e.g. PRC-55" />
+            </div>
+            <div class="field">
+              <label>Adda Name *</label>
+              <input type="text" id="addaName" required placeholder="e.g. Sher Shah Adda" />
+            </div>
+            <div class="field">
+              <label>Gaari No.</label>
+              <input type="text" id="vehicleNo" placeholder="e.g. TLK-412" />
+            </div>
+            <div class="field">
+              <label>Wasooli Mode</label>
+              <select id="payMode" onchange="toggleChequeHint()">
+                <option value="Cheque">Cheque</option>
+                <option value="Cash">Cash</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Cheque No.</label>
+              <input type="text" id="chequeNo" placeholder="e.g. CHQ-884120" />
+            </div>
+            <div class="field">
+              <label>Gross Kiraya (PKR) *</label>
+              <input type="number" id="grossAmount" required min="1" step="1" placeholder="100000" oninput="updatePreview()" />
+            </div>
+            <div class="field">
+              <label>Commission (%) *</label>
+              <input type="number" id="commPct" required min="0" max="50" step="0.1" value="5" oninput="updatePreview()" />
+            </div>
+            <div class="field">
+              <label>Parchi Days *</label>
+              <input type="number" id="parchiDays" required min="1" max="180" step="1" value="20" />
+            </div>
+            <div class="field">
+              <label>Due Date *</label>
+              <input type="date" id="dueDate" required />
+            </div>
+          </div>
+
+          <div class="calc-box">
+            <div>
+              <span class="label">Commission Amount</span>
+              <strong id="prevComm">PKR 0</strong>
+            </div>
+            <div>
+              <span class="label">Gaari Wale Ko Payout</span>
+              <strong id="prevPayout">PKR 0</strong>
+            </div>
+          </div>
+
+          <div style="margin-top: 12px; display: flex; gap: 8px;">
+            <button type="submit" class="btn" style="width: 100%;">Save Builty &amp; Parchi</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="filters">
+            <button class="btn secondary small" onclick="setFilter('all')">All</button>
+            <button class="btn secondary small" onclick="setFilter('alerts')">Due / Overdue</button>
+            <button class="btn secondary small" onclick="setFilter('pending')">Pending</button>
+            <button class="btn secondary small" onclick="setFilter('paid')">Received</button>
+          </div>
+          <input type="text" id="searchBox" placeholder="Search builty, adda, cheque..." style="max-width: 220px; padding: 6px 9px;" oninput="render()" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Builty / Parchi</th>
+                <th>Adda &amp; Cheque</th>
+                <th>Kiraya / Comm / Payout</th>
+                <th>Due Date &amp; Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="rowsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "builty_brokery_records_v2";
+    let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let currentFilter = "all";
+
+    function todayISO() {
+      const d = new Date();
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 10);
+    }
+
+    function addDaysISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + Number(days || 0));
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 10);
+    }
+
+    function daysDiffFromToday(dueISO) {
+      const t = new Date(todayISO() + "T00:00:00");
+      const due = new Date(dueISO + "T00:00:00");
+      return Math.round((due - t) / 86400000);
+    }
+
+    function fmt(n) {
+      return "PKR " + Number(n || 0).toLocaleString("en-PK");
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function toggleChequeHint() {
+      const mode = document.getElementById("payMode").value;
+      const chqInput = document.getElementById("chequeNo");
+      chqInput.placeholder = mode === "Cheque" ? "e.g. CHQ-884120" : "Cash (optional ref)";
+    }
+
+    function syncDueDateFromDays() {
+      const days = document.getElementById("parchiDays").value;
+      document.getElementById("dueDate").value = addDaysISO(days);
+    }
+
+    function updatePreview() {
+      const gross = Number(document.getElementById("grossAmount").value || 0);
+      const pct = Number(document.getElementById("commPct").value || 0);
+      const comm = Math.round((gross * pct) / 100);
+      const payout = Math.max(0, gross - comm);
+      document.getElementById("prevComm").textContent = fmt(comm);
+      document.getElementById("prevPayout").textContent = fmt(payout);
+    }
+
+    document.getElementById("parchiDays").addEventListener("input", syncDueDateFromDays);
+
+    function addEntry(e) {
+      e.preventDefault();
+      const gross = Number(document.getElementById("grossAmount").value);
+      const pct = Number(document.getElementById("commPct").value);
+      const comm = Math.round((gross * pct) / 100);
+      const payout = Math.max(0, gross - comm);
+      const payMode = document.getElementById("payMode").value;
+      const chequeNo = document.getElementById("chequeNo").value.trim() || (payMode === "Cash" ? "Cash" : "-");
+
+      const item = {
+        id: Date.now().toString(),
+        builtyNo: document.getElementById("builtyNo").value.trim(),
+        parchiNo: document.getElementById("parchiNo").value.trim() || "-",
+        addaName: document.getElementById("addaName").value.trim(),
+        vehicleNo: document.getElementById("vehicleNo").value.trim() || "-",
+        payMode,
+        chequeNo,
+        gross,
+        pct,
+        comm,
+        payout,
+        dueDate: document.getElementById("dueDate").value,
+        status: "pending",
+        receivedDate: null
+      };
+
+      records.unshift(item);
+      save();
+      e.target.reset();
+      document.getElementById("payMode").value = "Cheque";
+      document.getElementById("commPct").value = 5;
+      document.getElementById("parchiDays").value = 20;
+      toggleChequeHint();
+      syncDueDateFromDays();
+      updatePreview();
+      render();
+    }
+
+    function markReceived(id) {
+      const rec = records.find(r => r.id === id);
+      let updatedChq = rec ? rec.chequeNo : "-";
+      if (rec && (!rec.chequeNo || rec.chequeNo === "-")) {
+        const entered = prompt("Cheque No. / Cash reference darj karein (agar koi ho):", "");
+        if (entered && entered.trim()) updatedChq = entered.trim();
+      }
+      records = records.map(r => r.id === id ? { ...r, chequeNo: updatedChq, status: "paid", receivedDate: todayISO() } : r);
+      save();
+      render();
+    }
+
+    function deleteEntry(id) {
+      records = records.filter(r => r.id !== id);
+      save();
+      render();
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      render();
+    }
+
+    function getStatusInfo(r) {
+      if (r.status === "paid") {
+        return { label: "Received (" + (r.receivedDate || "") + ")", cls: "b-paid", isAlert: false };
+      }
+      const diff = daysDiffFromToday(r.dueDate);
+      if (diff < 0) {
+        return { label: "Overdue (" + Math.abs(diff) + "d late)", cls: "b-overdue", isAlert: true };
+      }
+      if (diff === 0) {
+        return { label: "Due Today", cls: "b-today", isAlert: true };
+      }
+      if (diff <= 3) {
+        return { label: "Due in " + diff + "d", cls: "b-soon", isAlert: false };
+      }
+      return { label: "Pending (" + diff + "d left)", cls: "b-pending", isAlert: false };
+    }
+
+    function updateAlerts(list) {
+      const overdue = list.filter(x => x.status === "pending" && daysDiffFromToday(x.dueDate) < 0);
+      const dueToday = list.filter(x => x.status === "pending" && daysDiffFromToday(x.dueDate) === 0);
+      const banner = document.getElementById("alertBanner");
+      const title = document.getElementById("alertTitle");
+      const ul = document.getElementById("alertList");
+      ul.innerHTML = "";
+
+      const alertItems = [...overdue, ...dueToday];
+      if (!alertItems.length) {
+        banner.className = "alert-box";
+        return;
+      }
+
+      banner.className = overdue.length ? "alert-box show" : "alert-box show warn-only";
+      title.textContent =
+        "Parchi / Cheque Alert: " +
+        (overdue.length ? overdue.length + " overdue " : "") +
+        (overdue.length && dueToday.length ? "& " : "") +
+        (dueToday.length ? dueToday.length + " due today" : "");
+
+      alertItems.forEach(item => {
+        const diff = daysDiffFromToday(item.dueDate);
+        const li = document.createElement("li");
+        li.textContent =
+          item.addaName +
+          " | Builty " + item.builtyNo +
+          " | Chq: " + (item.chequeNo || "-") +
+          " | " + fmt(item.gross) + " | " +
+          (diff < 0 ? Math.abs(diff) + " din oper ho gaye (Due: " + item.dueDate + ")" : "Aaj due date hai (" + item.dueDate + ")");
+        ul.appendChild(li);
+      });
+    }
+
+    function requestNotifyPermission() {
+      if (!("Notification" in window)) return;
+      Notification.requestPermission().then(perm => {
+        if (perm === "granted") {
+          const dueNow = records.filter(r => r.status === "pending" && daysDiffFromToday(r.dueDate) <= 0);
+          new Notification("Builty Tally Alerts Active", {
+            body: dueNow.length ? dueNow.length + " parchiyan/cheques due ya overdue hain." : "Aaj koi overdue parchi nahi hai."
+          });
+        }
+      });
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "builty-tally-backup-" + todayISO() + ".json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function render() {
+      document.getElementById("todayLabel").textContent = "Aaj ki tareekh: " + todayISO();
+
+      const pendingSum = records.filter(r => r.status === "pending").reduce((s, r) => s + r.gross, 0);
+      const commSum = records.reduce((s, r) => s + r.comm, 0);
+      const payoutSum = records.reduce((s, r) => s + r.payout, 0);
+      const alertCount = records.filter(r => r.status === "pending" && daysDiffFromToday(r.dueDate) <= 0).length;
+
+      document.getElementById("stPending").textContent = fmt(pendingSum);
+      document.getElementById("stCommission").textContent = fmt(commSum);
+      document.getElementById("stPayout").textContent = fmt(payoutSum);
+      document.getElementById("stAlerts").textContent = String(alertCount);
+
+      updateAlerts(records);
+
+      const q = (document.getElementById("searchBox").value || "").toLowerCase().trim();
+      const filtered = records.filter(r => {
+        const st = getStatusInfo(r);
+        if (currentFilter === "pending" && r.status !== "pending") return false;
+        if (currentFilter === "paid" && r.status !== "paid") return false;
+        if (currentFilter === "alerts" && !st.isAlert) return false;
+        if (!q) return true;
+        return (
+          r.builtyNo.toLowerCase().includes(q) ||
+          r.parchiNo.toLowerCase().includes(q) ||
+          r.addaName.toLowerCase().includes(q) ||
+          r.vehicleNo.toLowerCase().includes(q) ||
+          (r.chequeNo || "").toLowerCase().includes(q)
+        );
+      });
+
+      const tbody = document.getElementById("rowsBody");
+      tbody.innerHTML = "";
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:18px;">Koi record nahi mila.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(r => {
+        const st = getStatusInfo(r);
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td><strong>" + r.builtyNo + "</strong><br><span style='color:var(--muted)'>Parchi: " + r.parchiNo + "</span></td>" +
+          "<td><strong>" + r.addaName + "</strong><br><span style='color:var(--muted)'>Chq: " + (r.chequeNo || "-") + " | Gaari: " + r.vehicleNo + "</span></td>" +
+          "<td>Kiraya: <strong>" + fmt(r.gross) + "</strong><br>" +
+          "<span style='color:var(--muted)'>Comm (" + r.pct + "%): " + fmt(r.comm) + " | Payout: " + fmt(r.payout) + "</span></td>" +
+          "<td><strong>" + r.dueDate + "</strong><br><span class='badge " + st.cls + "'>" + st.label + "</span></td>" +
+          "<td><div class='actions'>" +
+          (r.status === "pending"
+            ? "<button class='btn ok small' onclick=\"markReceived('" + r.id + "')\">Received</button>"
+            : "") +
+          "<button class='btn danger small' onclick=\"deleteEntry('" + r.id + "')\">Del</button>" +
+          "</div></td>";
+        tbody.appendChild(tr);
+      });
+    }
+
+    toggleChequeHint();
+    syncDueDateFromDays();
+    updatePreview();
+    render();
+  </script>
+</body>
+</html>
