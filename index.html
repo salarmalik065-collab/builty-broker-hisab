@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BuiltyPro — Freight Factoring &amp; Parchi App</title>
   <link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#0d1526" />
+  <meta name="theme-color" content="#0d1526" />
   <style>
     :root {
       --bg-app: #060a13;
@@ -711,6 +711,12 @@
       </div>
 
       <div class="header-btns">
+        <button class="btn btn-xs btn-sky" id="emailLinkBtn" onclick="linkUserEmail()">
+          📧 Link Email
+        </button>
+        <button class="btn btn-xs btn-ok" onclick="sendEmailBackup()">
+          📤 Email Backup
+        </button>
         <button class="btn btn-xs" onclick="requestNotifyPermission()" title="Enable alerts">
           <svg class="ico"><use href="#i-bell"/></svg> Alerts
         </button>
@@ -959,9 +965,57 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "builtypro_mobile_app_v4";
-    let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let userEmail = localStorage.getItem("builtypro_active_email") || "";
+    function getStorageKey() {
+      return userEmail ? "builtypro_data_" + userEmail.toLowerCase().trim() : "builtypro_mobile_app_v4";
+    }
+    let records = JSON.parse(localStorage.getItem(getStorageKey()) || "[]");
     let currentFilter = "all";
+
+    function updateEmailUI() {
+      const btn = document.getElementById("emailLinkBtn");
+      if (!btn) return;
+      btn.textContent = userEmail ? "📧 " + userEmail : "📧 Link Email";
+    }
+
+    function linkUserEmail() {
+      const input = prompt("Apna Email darj karein (is email par aapka alag hisab mehfooz rahega):", userEmail);
+      if (input === null) return;
+      const clean = input.trim().toLowerCase();
+      if (!clean || !clean.includes("@")) {
+        alert("Meharbani karke sahi email address likhein.");
+        return;
+      }
+      const oldData = JSON.parse(localStorage.getItem(getStorageKey()) || "[]");
+      userEmail = clean;
+      localStorage.setItem("builtypro_active_email", userEmail);
+      const existing = JSON.parse(localStorage.getItem(getStorageKey()) || "[]");
+      if (!existing.length && oldData.length) {
+        localStorage.setItem(getStorageKey(), JSON.stringify(oldData));
+      }
+      records = JSON.parse(localStorage.getItem(getStorageKey()) || "[]");
+      updateEmailUI();
+      render();
+      alert("Email link ho gaya: " + userEmail + "\nAb aapka saara data is email profile mein mehfooz rahega.");
+    }
+
+    function sendEmailBackup() {
+      if (!userEmail) {
+        alert("Pehle 'Link Email' par click karke apna email darj karein.");
+        linkUserEmail();
+        if (!userEmail) return;
+      }
+      if (!records.length) {
+        alert("Backup bhejne ke liye abhi koi entry mojood nahi hai.");
+        return;
+      }
+      const summary = records.map(r =>
+        `${r.builtyNo} | ${r.addaName} | Kiraya: ${r.gross} | Payout: ${r.payout} | Due: ${r.dueDate} (${r.status})`
+      ).join("\n");
+      const subject = encodeURIComponent("BuiltyPro Data Backup - " + todayISO());
+      const body = encodeURIComponent("Assalam-o-Alaikum,\n\nYeh aapka BuiltyPro ka mehfooz record hai:\n\n" + summary + "\n\nBackup JSON:\n" + JSON.stringify(records));
+      window.location.href = `mailto:${userEmail}?subject=${subject}&body=${body}`;
+    }
 
     function todayISO() {
       const d = new Date();
@@ -987,7 +1041,7 @@
     }
 
     function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      localStorage.setItem(getStorageKey(), JSON.stringify(records));
     }
 
     function syncChequePlaceholder() {
@@ -1330,10 +1384,11 @@
     syncChequePlaceholder();
     syncDueDate();
     updateCalc();
+    updateEmailUI();
     render();
- if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js');
-}
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
   </script>
 </body>
 </html>
