@@ -3,227 +3,689 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Builty Brokery &amp; Parchi Tally</title>
+  <title>BuiltyPro — Freight Factoring &amp; Parchi Ledger</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
+      --bg-base: #070b14;
+      --bg-elevated: #0d1424;
+      --surface: rgba(17, 25, 43, 0.86);
+      --surface-2: rgba(10, 16, 29, 0.92);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text: #f1f5f9;
+      --text-dim: #94a3b8;
+      --text-faint: #64748b;
+      --primary: #38bdf8;
+      --primary-2: #6366f1;
+      --success: #10b981;
+      --warning: #f59e0b;
       --danger: #ef4444;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .container { max-width: 1120px; margin: 0 auto; }
-    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
-    h1 { margin: 0; font-size: 1.35rem; }
-    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
-    .btn { background: var(--accent); color: #061320; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
-    .btn.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-    .btn.ok { background: var(--ok); color: #052e16; }
-    .btn.danger { background: var(--danger); color: #fff; }
-    .btn.small { padding: 5px 9px; font-size: 0.78rem; }
 
-    .alert-box {
-      border-radius: 10px; padding: 12px 14px; margin-bottom: 16px;
-      border: 1px solid rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.12);
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.08), transparent 45%),
+        var(--bg-base);
+      padding: 20px 16px 40px;
+      line-height: 1.45;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #04101d;
+      background: linear-gradient(135deg, var(--primary), #7dd3fc);
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.28);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    .live-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      background: rgba(30, 41, 59, 0.85);
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); border-color: rgba(148, 163, 184, 0.35); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #0284c7);
+      color: #04111e;
+      border: none;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.24);
+    }
+
+    .btn-success { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .btn-warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; border-radius: 8px; }
+
+    /* Alert Strip */
+    .alert-panel {
       display: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.14), rgba(15, 23, 42, 0.85));
+      backdrop-filter: blur(12px);
     }
-    .alert-box.show { display: block; }
-    .alert-box.warn-only { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); }
-    .alert-title { font-weight: 700; margin-bottom: 6px; font-size: 0.95rem; }
-    .alert-list { margin: 0; padding-left: 18px; font-size: 0.86rem; }
 
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 16px; }
-    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .stat .label { color: var(--muted); font-size: 0.78rem; }
-    .stat .val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
+    .alert-panel.active { display: block; }
+    .alert-panel.amber {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(15, 23, 42, 0.85));
+    }
 
-    .grid { display: grid; grid-template-columns: 1fr 1.65fr; gap: 14px; align-items: start; }
-    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .alert-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
 
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .card h2 { margin: 0 0 12px 0; font-size: 1rem; }
+    .alert-items {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 8px;
+    }
 
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    label { font-size: 0.78rem; color: var(--muted); }
+    .alert-chip {
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      padding: 15px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    .kpi::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: var(--kpi-accent, var(--primary));
+      opacity: 0.85;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.32rem;
+      font-weight: 800;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--text-faint);
+      margin-top: 4px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      border-radius: 16px;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 0 14px 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+
     input, select {
-      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px 10px; font-size: 0.88rem; width: 100%;
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.86rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .calc-box {
-      background: var(--card-2); border: 1px dashed var(--border); border-radius: 8px;
-      padding: 10px; margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.85rem;
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
     }
-    .calc-box strong { display: block; font-size: 1rem; margin-top: 2px; }
 
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    th, td { padding: 8px 7px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-    th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.45); }
+    .settlement-preview {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(99, 102, 241, 0.08));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
 
-    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
-    .b-overdue { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-    .b-today { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
-    .b-soon { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
-    .b-pending { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
-    .b-paid { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .sp-item span { font-size: 0.73rem; color: var(--text-dim); display: block; }
+    .sp-item strong { font-size: 1.02rem; font-weight: 800; margin-top: 2px; display: block; }
 
-    .actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    /* Ledger Controls */
+    .ledger-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-dim);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .search-wrap {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap input { width: 210px; padding: 7px 11px; font-size: 0.82rem; }
+    .search-wrap select { width: 155px; padding: 7px 10px; font-size: 0.82rem; }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      background: rgba(9, 14, 26, 0.65);
+    }
+
+    th {
+      padding: 10px 10px;
+      text-align: left;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+      vertical-align: top;
+    }
+
+    tbody tr:hover { background: rgba(56, 189, 248, 0.04); }
+
+    .cell-main { font-weight: 700; color: var(--text); }
+    .cell-sub { font-size: 0.74rem; color: var(--text-dim); margin-top: 2px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .st-overdue { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .st-bounced { background: rgba(244, 63, 94, 0.24); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.45); }
+    .st-today { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .st-soon { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .st-pending { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
+    .st-paid { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    /* Adda Exposure Cards */
+    .adda-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .adda-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .adda-card {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .adda-card:hover { border-color: var(--primary); }
+    .adda-name { font-weight: 700; font-size: 0.86rem; }
+    .adda-amt { font-weight: 800; font-size: 0.95rem; color: #7dd3fc; margin-top: 4px; }
+    .adda-meta { font-size: 0.72rem; color: var(--text-dim); margin-top: 2px; }
+
+    /* Modal Slip */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .slip {
+      width: 100%;
+      max-width: 480px;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .slip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.3);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .slip-rows {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      font-size: 0.84rem;
+      margin-bottom: 16px;
+    }
+
+    .slip-cell span { color: var(--text-dim); font-size: 0.74rem; display: block; }
+    .slip-cell strong { font-size: 0.9rem; }
+
     @media print {
       body { background: #fff; color: #000; padding: 0; }
-      .btn, .alert-box, .card:first-child, .toolbar { display: none !important; }
-      .card { border: none; padding: 0; }
-      th, td { border-color: #ccc; color: #000; }
+      .header, .alert-panel, .workspace > .panel:first-child, .ledger-bar, .adda-section, .no-print { display: none !important; }
+      .panel { box-shadow: none; border: none; background: #fff; color: #000; padding: 0; }
+      table, th, td { background: #fff !important; color: #000 !important; border-color: #cbd5e1 !important; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="topbar">
-      <div>
-        <h1>Builty Brokery &amp; Parchi Tally</h1>
-        <div class="sub" id="todayLabel"></div>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark">BP</div>
+        <div>
+          <h1>BuiltyPro Ledger</h1>
+          <div class="brand-meta">
+            <span class="live-dot">Due-Date Engine Active</span>
+            <span id="clockText" class="num"></span>
+          </div>
+        </div>
       </div>
-      <div class="actions">
-        <button class="btn secondary small" onclick="requestNotifyPermission()">Enable Alerts</button>
-        <button class="btn secondary small" onclick="exportData()">Backup JSON</button>
-        <button class="btn secondary small" onclick="window.print()">Print</button>
+      <div class="toolbar-actions">
+        <button class="btn btn-sm" onclick="requestNotifyPermission()">Desktop Alerts</button>
+        <button class="btn btn-sm" onclick="loadSampleData()">Sample Data</button>
+        <button class="btn btn-sm" onclick="exportCSV()">Export CSV</button>
+        <button class="btn btn-sm" onclick="exportJSON()">Backup JSON</button>
+        <button class="btn btn-sm" onclick="window.print()">Print Ledger</button>
       </div>
-    </div>
+    </header>
 
-    <div id="alertBanner" class="alert-box">
-      <div class="alert-title" id="alertTitle"></div>
-      <ul class="alert-list" id="alertList"></ul>
-    </div>
+    <section id="alertPanel" class="alert-panel">
+      <div class="alert-head">
+        <span id="alertTitle"></span>
+        <button class="btn btn-sm btn-warn" onclick="setFilter('action_needed')">View Action Items</button>
+      </div>
+      <div id="alertItems" class="alert-items"></div>
+    </section>
 
-    <div class="stats">
-      <div class="stat">
-        <div class="label">Pending Wasooli (Adde Se)</div>
-        <div class="val" id="stPending">0</div>
+    <section class="kpi-grid">
+      <div class="kpi" style="--kpi-accent: var(--primary);">
+        <div class="kpi-label">Active Receivables (Adde Se)</div>
+        <div class="kpi-value num" id="kpiReceivable">PKR 0</div>
+        <div class="kpi-sub" id="kpiReceivableSub">0 active builties</div>
       </div>
-      <div class="stat">
-        <div class="label">Total Commission</div>
-        <div class="val" id="stCommission">0</div>
+      <div class="kpi" style="--kpi-accent: var(--success);">
+        <div class="kpi-label">Total Commission Earned</div>
+        <div class="kpi-value num" id="kpiCommission">PKR 0</div>
+        <div class="kpi-sub" id="kpiCommissionSub">Across all entries</div>
       </div>
-      <div class="stat">
-        <div class="label">Gaari Walon Ko Payout</div>
-        <div class="val" id="stPayout">0</div>
+      <div class="kpi" style="--kpi-accent: #818cf8;">
+        <div class="kpi-label">Gaari Payout Disbursed</div>
+        <div class="kpi-value num" id="kpiPayout">PKR 0</div>
+        <div class="kpi-sub">Net freight paid to truckers</div>
       </div>
-      <div class="stat">
-        <div class="label">Due Today / Overdue</div>
-        <div class="val" id="stAlerts">0</div>
+      <div class="kpi" style="--kpi-accent: var(--danger);">
+        <div class="kpi-label">Due / Overdue / Bounced</div>
+        <div class="kpi-value num" id="kpiUrgent">0</div>
+        <div class="kpi-sub" id="kpiUrgentSub">Requires immediate follow-up</div>
       </div>
-    </div>
+    </section>
 
-    <div class="grid">
-      <div class="card">
-        <h2>New Builty / Parchi Entry</h2>
+    <main class="workspace">
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>New Builty &amp; Parchi</span>
+          <span style="font-size:0.74rem;color:var(--text-dim);font-weight:500;">Instant Discounting</span>
+        </h2>
         <form id="entryForm" onsubmit="addEntry(event)">
           <div class="form-grid">
             <div class="field">
               <label>Builty No. *</label>
-              <input type="text" id="builtyNo" required placeholder="e.g. BLT-104" />
+              <input type="text" id="builtyNo" required placeholder="BLT-209" />
             </div>
             <div class="field">
               <label>Parchi No.</label>
-              <input type="text" id="parchiNo" placeholder="e.g. PRC-55" />
+              <input type="text" id="parchiNo" placeholder="PRC-88" />
             </div>
             <div class="field">
-              <label>Adda Name *</label>
-              <input type="text" id="addaName" required placeholder="e.g. Sher Shah Adda" />
+              <label>Adda / Party Name *</label>
+              <input type="text" id="addaName" required placeholder="Sher Shah Freight Adda" />
             </div>
             <div class="field">
-              <label>Gaari No.</label>
-              <input type="text" id="vehicleNo" placeholder="e.g. TLK-412" />
+              <label>Gaari / Trailer No.</label>
+              <input type="text" id="vehicleNo" placeholder="TKC-784" />
             </div>
             <div class="field">
-              <label>Wasooli Mode</label>
-              <select id="payMode" onchange="toggleChequeHint()">
+              <label>Settlement Mode</label>
+              <select id="payMode" onchange="syncChequeField()">
                 <option value="Cheque">Cheque</option>
                 <option value="Cash">Cash</option>
               </select>
             </div>
             <div class="field">
-              <label>Cheque No.</label>
-              <input type="text" id="chequeNo" placeholder="e.g. CHQ-884120" />
+              <label>Cheque No. / Ref</label>
+              <input type="text" id="chequeNo" placeholder="CHQ-904122" />
             </div>
             <div class="field">
               <label>Gross Kiraya (PKR) *</label>
-              <input type="number" id="grossAmount" required min="1" step="1" placeholder="100000" oninput="updatePreview()" />
+              <input type="number" id="grossAmount" required min="1" step="1" placeholder="150000" oninput="updateSettlement()" />
             </div>
             <div class="field">
               <label>Commission (%) *</label>
-              <input type="number" id="commPct" required min="0" max="50" step="0.1" value="5" oninput="updatePreview()" />
+              <input type="number" id="commPct" required min="0" max="50" step="0.1" value="5" oninput="updateSettlement()" />
             </div>
             <div class="field">
-              <label>Parchi Days *</label>
+              <label>Parchi Credit Days *</label>
               <input type="number" id="parchiDays" required min="1" max="180" step="1" value="20" />
             </div>
             <div class="field">
-              <label>Due Date *</label>
+              <label>Parchi Due Date *</label>
               <input type="date" id="dueDate" required />
             </div>
           </div>
 
-          <div class="calc-box">
-            <div>
-              <span class="label">Commission Amount</span>
-              <strong id="prevComm">PKR 0</strong>
+          <div class="settlement-preview">
+            <div class="sp-item">
+              <span>Commission cutoti</span>
+              <strong class="num" id="prevComm" style="color:#6ee7b7;">PKR 0</strong>
             </div>
-            <div>
-              <span class="label">Gaari Wale Ko Payout</span>
-              <strong id="prevPayout">PKR 0</strong>
+            <div class="sp-item">
+              <span>Gaari wale ko net payout</span>
+              <strong class="num" id="prevPayout" style="color:#7dd3fc;">PKR 0</strong>
             </div>
           </div>
 
-          <div style="margin-top: 12px; display: flex; gap: 8px;">
-            <button type="submit" class="btn" style="width: 100%;">Save Builty &amp; Parchi</button>
+          <div style="margin-top:14px;display:flex;gap:8px;">
+            <button type="submit" class="btn btn-primary" style="width:100%;padding:10px 14px;">Record Builty &amp; Set Alert</button>
           </div>
         </form>
-      </div>
+      </section>
 
-      <div class="card">
-        <div class="toolbar">
-          <div class="filters">
-            <button class="btn secondary small" onclick="setFilter('all')">All</button>
-            <button class="btn secondary small" onclick="setFilter('alerts')">Due / Overdue</button>
-            <button class="btn secondary small" onclick="setFilter('pending')">Pending</button>
-            <button class="btn secondary small" onclick="setFilter('paid')">Received</button>
+      <section class="panel">
+        <div class="ledger-bar">
+          <div class="pill-group">
+            <button class="pill active" data-f="all" onclick="setFilter('all')">All Entries</button>
+            <button class="pill" data-f="action_needed" onclick="setFilter('action_needed')">Due / Overdue / Bounced</button>
+            <button class="pill" data-f="pending" onclick="setFilter('pending')">Pending</button>
+            <button class="pill" data-f="paid" onclick="setFilter('paid')">Received</button>
           </div>
-          <input type="text" id="searchBox" placeholder="Search builty, adda, cheque..." style="max-width: 220px; padding: 6px 9px;" oninput="render()" />
+          <div class="search-wrap">
+            <select id="addaFilter" onchange="render()">
+              <option value="">All Addas</option>
+            </select>
+            <input type="text" id="searchInput" placeholder="Search builty, adda, cheque..." oninput="render()" />
+          </div>
         </div>
 
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Builty / Parchi</th>
+                <th>Builty &amp; Parchi</th>
                 <th>Adda &amp; Cheque</th>
-                <th>Kiraya / Comm / Payout</th>
+                <th>Kiraya &amp; Settlement</th>
                 <th>Due Date &amp; Status</th>
-                <th>Action</th>
+                <th class="no-print">Controls</th>
               </tr>
             </thead>
-            <tbody id="rowsBody"></tbody>
+            <tbody id="ledgerBody"></tbody>
           </table>
         </div>
+
+        <div class="adda-section">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.84rem;font-weight:700;">Adda-Wise Exposure Summary</span>
+            <span style="font-size:0.74rem;color:var(--text-dim);">Click card to filter</span>
+          </div>
+          <div id="addaGrid" class="adda-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Slip Modal -->
+  <div id="slipModal" class="modal-backdrop" onclick="closeSlip(event)">
+    <div class="slip" onclick="event.stopPropagation()">
+      <div class="slip-top">
+        <div>
+          <div style="font-size:0.72rem;color:var(--primary);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">BuiltyPro Settlement Slip</div>
+          <h3 id="slipTitle" style="margin:4px 0 0 0;font-size:1.05rem;"></h3>
+        </div>
+        <button class="btn btn-sm" onclick="hideSlip()">Close</button>
+      </div>
+      <div id="slipBody" class="slip-rows"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-sm btn-primary" onclick="window.print()">Print Slip</button>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "builty_brokery_records_v2";
+    const STORAGE_KEY = "builtypro_ledger_v3";
     let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    let currentFilter = "all";
+    let activeFilter = "all";
 
     function todayISO() {
       const d = new Date();
@@ -238,13 +700,13 @@
       return d.toISOString().slice(0, 10);
     }
 
-    function daysDiffFromToday(dueISO) {
+    function diffDays(dueISO) {
       const t = new Date(todayISO() + "T00:00:00");
       const due = new Date(dueISO + "T00:00:00");
       return Math.round((due - t) / 86400000);
     }
 
-    function fmt(n) {
+    function pkr(n) {
       return "PKR " + Number(n || 0).toLocaleString("en-PK");
     }
 
@@ -252,27 +714,27 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     }
 
-    function toggleChequeHint() {
+    function syncChequeField() {
       const mode = document.getElementById("payMode").value;
-      const chqInput = document.getElementById("chequeNo");
-      chqInput.placeholder = mode === "Cheque" ? "e.g. CHQ-884120" : "Cash (optional ref)";
+      const el = document.getElementById("chequeNo");
+      el.placeholder = mode === "Cheque" ? "CHQ-904122" : "Cash receipt ref (optional)";
     }
 
-    function syncDueDateFromDays() {
+    function syncDueDate() {
       const days = document.getElementById("parchiDays").value;
       document.getElementById("dueDate").value = addDaysISO(days);
     }
 
-    function updatePreview() {
+    function updateSettlement() {
       const gross = Number(document.getElementById("grossAmount").value || 0);
       const pct = Number(document.getElementById("commPct").value || 0);
       const comm = Math.round((gross * pct) / 100);
       const payout = Math.max(0, gross - comm);
-      document.getElementById("prevComm").textContent = fmt(comm);
-      document.getElementById("prevPayout").textContent = fmt(payout);
+      document.getElementById("prevComm").textContent = pkr(comm);
+      document.getElementById("prevPayout").textContent = pkr(payout);
     }
 
-    document.getElementById("parchiDays").addEventListener("input", syncDueDateFromDays);
+    document.getElementById("parchiDays").addEventListener("input", syncDueDate);
 
     function addEntry(e) {
       e.preventDefault();
@@ -283,8 +745,8 @@
       const payMode = document.getElementById("payMode").value;
       const chequeNo = document.getElementById("chequeNo").value.trim() || (payMode === "Cash" ? "Cash" : "-");
 
-      const item = {
-        id: Date.now().toString(),
+      const rec = {
+        id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
         builtyNo: document.getElementById("builtyNo").value.trim(),
         parchiNo: document.getElementById("parchiNo").value.trim() || "-",
         addaName: document.getElementById("addaName").value.trim(),
@@ -300,175 +762,308 @@
         receivedDate: null
       };
 
-      records.unshift(item);
+      records.unshift(rec);
       save();
       e.target.reset();
       document.getElementById("payMode").value = "Cheque";
       document.getElementById("commPct").value = 5;
       document.getElementById("parchiDays").value = 20;
-      toggleChequeHint();
-      syncDueDateFromDays();
-      updatePreview();
+      syncChequeField();
+      syncDueDate();
+      updateSettlement();
       render();
     }
 
-    function markReceived(id) {
-      const rec = records.find(r => r.id === id);
-      let updatedChq = rec ? rec.chequeNo : "-";
-      if (rec && (!rec.chequeNo || rec.chequeNo === "-")) {
-        const entered = prompt("Cheque No. / Cash reference darj karein (agar koi ho):", "");
-        if (entered && entered.trim()) updatedChq = entered.trim();
+    function setStatus(id, nextStatus) {
+      const target = records.find(r => r.id === id);
+      if (!target) return;
+      let chq = target.chequeNo;
+      if (nextStatus === "paid" && (!chq || chq === "-")) {
+        const val = prompt("Cheque No. ya Cash ref darj karein:", "");
+        if (val && val.trim()) chq = val.trim();
       }
-      records = records.map(r => r.id === id ? { ...r, chequeNo: updatedChq, status: "paid", receivedDate: todayISO() } : r);
+      records = records.map(r => {
+        if (r.id !== id) return r;
+        return {
+          ...r,
+          chequeNo: chq,
+          status: nextStatus,
+          receivedDate: nextStatus === "paid" ? todayISO() : null
+        };
+      });
       save();
       render();
     }
 
-    function deleteEntry(id) {
+    function removeEntry(id) {
       records = records.filter(r => r.id !== id);
       save();
       render();
     }
 
     function setFilter(f) {
-      currentFilter = f;
+      activeFilter = f;
+      document.querySelectorAll(".pill").forEach(p => {
+        p.classList.toggle("active", p.dataset.f === f);
+      });
       render();
     }
 
-    function getStatusInfo(r) {
-      if (r.status === "paid") {
-        return { label: "Received (" + (r.receivedDate || "") + ")", cls: "b-paid", isAlert: false };
-      }
-      const diff = daysDiffFromToday(r.dueDate);
-      if (diff < 0) {
-        return { label: "Overdue (" + Math.abs(diff) + "d late)", cls: "b-overdue", isAlert: true };
-      }
-      if (diff === 0) {
-        return { label: "Due Today", cls: "b-today", isAlert: true };
-      }
-      if (diff <= 3) {
-        return { label: "Due in " + diff + "d", cls: "b-soon", isAlert: false };
-      }
-      return { label: "Pending (" + diff + "d left)", cls: "b-pending", isAlert: false };
+    function filterByAdda(name) {
+      document.getElementById("addaFilter").value = name;
+      render();
     }
 
-    function updateAlerts(list) {
-      const overdue = list.filter(x => x.status === "pending" && daysDiffFromToday(x.dueDate) < 0);
-      const dueToday = list.filter(x => x.status === "pending" && daysDiffFromToday(x.dueDate) === 0);
-      const banner = document.getElementById("alertBanner");
-      const title = document.getElementById("alertTitle");
-      const ul = document.getElementById("alertList");
-      ul.innerHTML = "";
+    function getStatusBadge(r) {
+      if (r.status === "paid") {
+        return { text: "Received • " + (r.receivedDate || ""), cls: "st-paid", urgent: false };
+      }
+      if (r.status === "bounced") {
+        return { text: "Cheque Bounced", cls: "st-bounced", urgent: true };
+      }
+      const d = diffDays(r.dueDate);
+      if (d < 0) return { text: "Overdue (" + Math.abs(d) + "d)", cls: "st-overdue", urgent: true };
+      if (d === 0) return { text: "Due Today", cls: "st-today", urgent: true };
+      if (d <= 3) return { text: "Due in " + d + "d", cls: "st-soon", urgent: false };
+      return { text: "In " + d + " days", cls: "st-pending", urgent: false };
+    }
 
-      const alertItems = [...overdue, ...dueToday];
-      if (!alertItems.length) {
-        banner.className = "alert-box";
+    function renderAlerts(list) {
+      const urgentList = list.filter(r => {
+        if (r.status === "paid") return false;
+        if (r.status === "bounced") return true;
+        return diffDays(r.dueDate) <= 0;
+      });
+
+      const panel = document.getElementById("alertPanel");
+      const title = document.getElementById("alertTitle");
+      const wrap = document.getElementById("alertItems");
+      wrap.innerHTML = "";
+
+      if (!urgentList.length) {
+        panel.className = "alert-panel";
         return;
       }
 
-      banner.className = overdue.length ? "alert-box show" : "alert-box show warn-only";
-      title.textContent =
-        "Parchi / Cheque Alert: " +
-        (overdue.length ? overdue.length + " overdue " : "") +
-        (overdue.length && dueToday.length ? "& " : "") +
-        (dueToday.length ? dueToday.length + " due today" : "");
+      const hasSevere = urgentList.some(r => r.status === "bounced" || diffDays(r.dueDate) < 0);
+      panel.className = hasSevere ? "alert-panel active" : "alert-panel active amber";
+      title.textContent = "Parchi & Cheque Recovery Alert (" + urgentList.length + " item" + (urgentList.length > 1 ? "s" : "") + ")";
 
-      alertItems.forEach(item => {
-        const diff = daysDiffFromToday(item.dueDate);
-        const li = document.createElement("li");
-        li.textContent =
-          item.addaName +
-          " | Builty " + item.builtyNo +
-          " | Chq: " + (item.chequeNo || "-") +
-          " | " + fmt(item.gross) + " | " +
-          (diff < 0 ? Math.abs(diff) + " din oper ho gaye (Due: " + item.dueDate + ")" : "Aaj due date hai (" + item.dueDate + ")");
-        ul.appendChild(li);
+      urgentList.slice(0, 6).forEach(r => {
+        const d = diffDays(r.dueDate);
+        const reason = r.status === "bounced"
+          ? "Cheque Bounced"
+          : d < 0 ? Math.abs(d) + "d Overdue" : "Due Today";
+        const chip = document.createElement("div");
+        chip.className = "alert-chip";
+        chip.innerHTML =
+          "<div><strong>" + r.addaName + "</strong> • " + r.builtyNo + " (Chq: " + r.chequeNo + ")<br>" +
+          "<span style='color:var(--text-dim)'>" + pkr(r.gross) + " • Due " + r.dueDate + "</span></div>" +
+          "<span class='badge " + (hasSevere ? "st-overdue" : "st-today") + "'>" + reason + "</span>";
+        wrap.appendChild(chip);
       });
+    }
+
+    function renderAddaSummary(list) {
+      const grid = document.getElementById("addaGrid");
+      const sel = document.getElementById("addaFilter");
+      const prevSel = sel.value;
+
+      const map = new Map();
+      list.forEach(r => {
+        const cur = map.get(r.addaName) || { name: r.addaName, pending: 0, count: 0, urgent: 0 };
+        cur.count += 1;
+        if (r.status !== "paid") {
+          cur.pending += r.gross;
+          if (r.status === "bounced" || diffDays(r.dueDate) <= 0) cur.urgent += 1;
+        }
+        map.set(r.addaName, cur);
+      });
+
+      sel.innerHTML = '<option value="">All Addas</option>';
+      Array.from(map.keys()).sort().forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        sel.appendChild(opt);
+      });
+      if (Array.from(map.keys()).includes(prevSel)) sel.value = prevSel;
+
+      grid.innerHTML = "";
+      if (!map.size) {
+        grid.innerHTML = '<div style="color:var(--text-faint);font-size:0.8rem;">No adda exposure yet.</div>';
+        return;
+      }
+
+      Array.from(map.values())
+        .sort((a, b) => b.pending - a.pending)
+        .forEach(a => {
+          const card = document.createElement("div");
+          card.className = "adda-card";
+          card.onclick = () => filterByAdda(a.name);
+          card.innerHTML =
+            "<div class='adda-name'>" + a.name + "</div>" +
+            "<div class='adda-amt num'>" + pkr(a.pending) + "</div>" +
+            "<div class='adda-meta'>" + a.count + " builties" + (a.urgent ? " • " + a.urgent + " due/alert" : "") + "</div>";
+          grid.appendChild(card);
+        });
+    }
+
+    function openSlip(id) {
+      const r = records.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById("slipTitle").textContent = r.builtyNo + " / Parchi " + r.parchiNo;
+      document.getElementById("slipBody").innerHTML =
+        "<div class='slip-cell'><span>Adda / Party</span><strong>" + r.addaName + "</strong></div>" +
+        "<div class='slip-cell'><span>Gaari No.</span><strong>" + r.vehicleNo + "</strong></div>" +
+        "<div class='slip-cell'><span>Gross Kiraya</span><strong class='num'>" + pkr(r.gross) + "</strong></div>" +
+        "<div class='slip-cell'><span>Commission (" + r.pct + "%)</span><strong class='num' style='color:#6ee7b7;'>" + pkr(r.comm) + "</strong></div>" +
+        "<div class='slip-cell'><span>Gaari Payout</span><strong class='num' style='color:#7dd3fc;'>" + pkr(r.payout) + "</strong></div>" +
+        "<div class='slip-cell'><span>Mode / Cheque No.</span><strong>" + r.payMode + " • " + r.chequeNo + "</strong></div>" +
+        "<div class='slip-cell'><span>Parchi Due Date</span><strong class='num'>" + r.dueDate + "</strong></div>" +
+        "<div class='slip-cell'><span>Status</span><strong>" + getStatusBadge(r).text + "</strong></div>";
+      document.getElementById("slipModal").classList.add("open");
+    }
+
+    function hideSlip() {
+      document.getElementById("slipModal").classList.remove("open");
+    }
+
+    function closeSlip(e) {
+      if (e.target.id === "slipModal") hideSlip();
     }
 
     function requestNotifyPermission() {
       if (!("Notification" in window)) return;
       Notification.requestPermission().then(perm => {
         if (perm === "granted") {
-          const dueNow = records.filter(r => r.status === "pending" && daysDiffFromToday(r.dueDate) <= 0);
-          new Notification("Builty Tally Alerts Active", {
-            body: dueNow.length ? dueNow.length + " parchiyan/cheques due ya overdue hain." : "Aaj koi overdue parchi nahi hai."
+          const n = records.filter(r => r.status !== "paid" && (r.status === "bounced" || diffDays(r.dueDate) <= 0)).length;
+          new Notification("BuiltyPro Alerts Enabled", {
+            body: n ? n + " builties/cheques require recovery attention." : "All due dates are currently clear."
           });
         }
       });
     }
 
-    function exportData() {
+    function loadSampleData() {
+      const sample = [
+        {
+          id: "smp_1", builtyNo: "BLT-401", parchiNo: "PRC-19", addaName: "Sher Shah Freight Adda",
+          vehicleNo: "TLK-819", payMode: "Cheque", chequeNo: "CHQ-552190",
+          gross: 180000, pct: 5, comm: 9000, payout: 171000,
+          dueDate: todayISO(), status: "pending", receivedDate: null
+        },
+        {
+          id: "smp_2", builtyNo: "BLT-402", parchiNo: "PRC-20", addaName: "Sohrab Goth Goods",
+          vehicleNo: "JU-4412", payMode: "Cheque", chequeNo: "CHQ-771034",
+          gross: 120000, pct: 4, comm: 4800, payout: 115200,
+          dueDate: addDaysISO(-3), status: "pending", receivedDate: null
+        },
+        {
+          id: "smp_3", builtyNo: "BLT-403", parchiNo: "PRC-21", addaName: "SITE Logistics Hub",
+          vehicleNo: "KHI-902", payMode: "Cheque", chequeNo: "CHQ-318840",
+          gross: 240000, pct: 5, comm: 12000, payout: 228000,
+          dueDate: addDaysISO(14), status: "pending", receivedDate: null
+        }
+      ];
+      records = [...sample, ...records];
+      save();
+      render();
+    }
+
+    function exportJSON() {
       const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "builty-tally-backup-" + todayISO() + ".json";
+      a.download = "builtypro-backup-" + todayISO() + ".json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV() {
+      const headers = ["BuiltyNo", "ParchiNo", "Adda", "VehicleNo", "PayMode", "ChequeNo", "GrossPKR", "CommPct", "CommPKR", "PayoutPKR", "DueDate", "Status", "ReceivedDate"];
+      const lines = [headers.join(",")];
+      records.forEach(r => {
+        const row = [
+          r.builtyNo, r.parchiNo, r.addaName, r.vehicleNo, r.payMode, r.chequeNo,
+          r.gross, r.pct, r.comm, r.payout, r.dueDate, r.status, r.receivedDate || ""
+        ].map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"');
+        lines.push(row.join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "builtypro-ledger-" + todayISO() + ".csv";
       a.click();
       URL.revokeObjectURL(url);
     }
 
     function render() {
-      document.getElementById("todayLabel").textContent = "Aaj ki tareekh: " + todayISO();
+      document.getElementById("clockText").textContent = "Date: " + todayISO();
 
-      const pendingSum = records.filter(r => r.status === "pending").reduce((s, r) => s + r.gross, 0);
-      const commSum = records.reduce((s, r) => s + r.comm, 0);
-      const payoutSum = records.reduce((s, r) => s + r.payout, 0);
-      const alertCount = records.filter(r => r.status === "pending" && daysDiffFromToday(r.dueDate) <= 0).length;
+      const activeRecs = records.filter(r => r.status !== "paid");
+      const receivable = activeRecs.reduce((s, r) => s + r.gross, 0);
+      const commission = records.reduce((s, r) => s + r.comm, 0);
+      const payout = records.reduce((s, r) => s + r.payout, 0);
+      const urgentCount = activeRecs.filter(r => r.status === "bounced" || diffDays(r.dueDate) <= 0).length;
 
-      document.getElementById("stPending").textContent = fmt(pendingSum);
-      document.getElementById("stCommission").textContent = fmt(commSum);
-      document.getElementById("stPayout").textContent = fmt(payoutSum);
-      document.getElementById("stAlerts").textContent = String(alertCount);
+      document.getElementById("kpiReceivable").textContent = pkr(receivable);
+      document.getElementById("kpiReceivableSub").textContent = activeRecs.length + " open builties";
+      document.getElementById("kpiCommission").textContent = pkr(commission);
+      document.getElementById("kpiCommissionSub").textContent = records.length + " total transactions";
+      document.getElementById("kpiPayout").textContent = pkr(payout);
+      document.getElementById("kpiUrgent").textContent = String(urgentCount);
 
-      updateAlerts(records);
+      renderAlerts(records);
+      renderAddaSummary(records);
 
-      const q = (document.getElementById("searchBox").value || "").toLowerCase().trim();
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const addaSel = document.getElementById("addaFilter").value;
+
       const filtered = records.filter(r => {
-        const st = getStatusInfo(r);
-        if (currentFilter === "pending" && r.status !== "pending") return false;
-        if (currentFilter === "paid" && r.status !== "paid") return false;
-        if (currentFilter === "alerts" && !st.isAlert) return false;
+        const st = getStatusBadge(r);
+        if (activeFilter === "pending" && r.status === "paid") return false;
+        if (activeFilter === "paid" && r.status !== "paid") return false;
+        if (activeFilter === "action_needed" && !st.urgent) return false;
+        if (addaSel && r.addaName !== addaSel) return false;
         if (!q) return true;
-        return (
-          r.builtyNo.toLowerCase().includes(q) ||
-          r.parchiNo.toLowerCase().includes(q) ||
-          r.addaName.toLowerCase().includes(q) ||
-          r.vehicleNo.toLowerCase().includes(q) ||
-          (r.chequeNo || "").toLowerCase().includes(q)
-        );
+        return [r.builtyNo, r.parchiNo, r.addaName, r.vehicleNo, r.chequeNo]
+          .some(v => String(v || "").toLowerCase().includes(q));
       });
 
-      const tbody = document.getElementById("rowsBody");
+      const tbody = document.getElementById("ledgerBody");
       tbody.innerHTML = "";
 
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:18px;">Koi record nahi mila.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-faint);padding:24px;">No matching builties found.</td></tr>';
         return;
       }
 
       filtered.forEach(r => {
-        const st = getStatusInfo(r);
+        const st = getStatusBadge(r);
         const tr = document.createElement("tr");
         tr.innerHTML =
-          "<td><strong>" + r.builtyNo + "</strong><br><span style='color:var(--muted)'>Parchi: " + r.parchiNo + "</span></td>" +
-          "<td><strong>" + r.addaName + "</strong><br><span style='color:var(--muted)'>Chq: " + (r.chequeNo || "-") + " | Gaari: " + r.vehicleNo + "</span></td>" +
-          "<td>Kiraya: <strong>" + fmt(r.gross) + "</strong><br>" +
-          "<span style='color:var(--muted)'>Comm (" + r.pct + "%): " + fmt(r.comm) + " | Payout: " + fmt(r.payout) + "</span></td>" +
-          "<td><strong>" + r.dueDate + "</strong><br><span class='badge " + st.cls + "'>" + st.label + "</span></td>" +
-          "<td><div class='actions'>" +
-          (r.status === "pending"
-            ? "<button class='btn ok small' onclick=\"markReceived('" + r.id + "')\">Received</button>"
+          "<td><div class='cell-main'>" + r.builtyNo + "</div><div class='cell-sub'>Parchi: " + r.parchiNo + " • " + r.vehicleNo + "</div></td>" +
+          "<td><div class='cell-main'>" + r.addaName + "</div><div class='cell-sub'>" + r.payMode + ": " + r.chequeNo + "</div></td>" +
+          "<td><div class='cell-main num'>" + pkr(r.gross) + "</div><div class='cell-sub num'>Comm (" + r.pct + "%): " + pkr(r.comm) + " • Payout: " + pkr(r.payout) + "</div></td>" +
+          "<td><div class='cell-main num'>" + r.dueDate + "</div><div style='margin-top:4px;'><span class='badge " + st.cls + "'>" + st.text + "</span></div></td>" +
+          "<td class='no-print'><div class='row-actions'>" +
+          (r.status !== "paid"
+            ? "<button class='btn btn-sm btn-success' onclick=\"setStatus('" + r.id + "','paid')\">Received</button>" +
+              "<button class='btn btn-sm btn-warn' onclick=\"setStatus('" + r.id + "','bounced')\">Bounce</button>"
             : "") +
-          "<button class='btn danger small' onclick=\"deleteEntry('" + r.id + "')\">Del</button>" +
+          "<button class='btn btn-sm' onclick=\"openSlip('" + r.id + "')\">Slip</button>" +
+          "<button class='btn btn-sm btn-danger' onclick=\"removeEntry('" + r.id + "')\">Del</button>" +
           "</div></td>";
         tbody.appendChild(tr);
       });
     }
 
-    toggleChequeHint();
-    syncDueDateFromDays();
-    updatePreview();
+    syncChequeField();
+    syncDueDate();
+    updateSettlement();
     render();
   </script>
 </body>
