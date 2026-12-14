@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Builty Pro - Company Login & Hisab</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <!-- LOGIN / SIGNUP BOX -->
+  <div id="auth-box">
+    <h2>Builty Pro - Company Account</h2>
+    <input type="text" id="company-name" placeholder="Company Name (Signup ke liye)" />
+    <input type="text" id="company-phone" placeholder="Phone / WhatsApp (Signup ke liye)" />
+    <input type="email" id="email" placeholder="Email Address" required />
+    <input type="password" id="password" placeholder="Password" required />
+    <button onclick="handleSignUp()">Create Company Account</button>
+    <button onclick="handleLogin()">Login</button>
+  </div>
+
+  <!-- DASHBOARD (Sirf login ke baad nazar aayega) -->
+  <div id="app-box" style="display:none;">
+    <p>Logged in as: <strong id="active-company"></strong></p>
+    <button onclick="handleLogout()">Logout</button>
+
+    <h3>Nayi Bilty / Parchi Save Karein</h3>
+    <input type="text" id="builty-no" placeholder="Builty No" />
+    <input type="text" id="parchi-no" placeholder="Parchi No" />
+    <input type="text" id="vehicle-no" placeholder="Vehicle No" />
+    <input type="number" id="freight-amount" placeholder="Freight Amount" />
+    <input type="number" id="commission-rate" placeholder="Commission %" value="5" />
+    <button onclick="saveBilty()">Save Bilty</button>
+
+    <h3>Meri Builties</h3>
+    <ul id="builties-list"></ul>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://kkrundklrmsvfiosfehs.supabase.co";
+    // Yahan apni copy ki hui Publishable key paste karein:
+    const SUPABASE_ANON_KEY = "sb_publishable_ProluYQQpZdjkH5fHCe7jw_Vcv0GDjI";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+
+    async function handleSignUp() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const companyName = document.getElementById("company-name").value.trim() || "My Transport Co";
+      const phone = document.getElementById("company-phone").value.trim();
+
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) return alert("Signup Error: " + error.message);
+
+      if (data.user) {
+        const { error: profileError } = await sb.from("companies").insert({
+          id: data.user.id,
+          company_name: companyName,
+          phone: phone
+        });
+        if (profileError) return alert("Profile Error: " + profileError.message);
+        alert("Company account ban gaya! Ab aap dashboard istemal kar sakte hain.");
+        checkSession();
+      }
+    }
+
+    async function handleLogin() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert("Login Error: " + error.message);
+      checkSession();
+    }
+
+    async function handleLogout() {
+      await sb.auth.signOut();
+      currentUser = null;
+      document.getElementById("app-box").style.display = "none";
+      document.getElementById("auth-box").style.display = "block";
+    }
+
+    async function saveBilty() {
+      if (!currentUser) return alert("Pehle login karein.");
+      const freight = Number(document.getElementById("freight-amount").value) || 0;
+      const rate = Number(document.getElementById("commission-rate").value) || 5;
+      const commission = (freight * rate) / 100;
+
+      const { error } = await sb.from("builties").insert({
+        company_id: currentUser.id,
+        builty_no: document.getElementById("builty-no").value.trim(),
+        parchi_no: document.getElementById("parchi-no").value.trim(),
+        vehicle_no: document.getElementById("vehicle-no").value.trim(),
+        freight_amount: freight,
+        commission_rate: rate,
+        commission_amount: commission
+      });
+
+      if (error) return alert("Save Error: " + error.message);
+      loadBuilties();
+    }
+
+    async function loadBuilties() {
+      const { data, error } = await sb
+        .from("builties")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) return console.error(error);
+
+      const list = document.getElementById("builties-list");
+      list.innerHTML = "";
+      (data || []).forEach((row) => {
+        const li = document.createElement("li");
+        li.textContent = `Builty: ${row.builty_no || "-"} | Vehicle: ${row.vehicle_no || "-"} | Freight: ${row.freight_amount} | Comm: ${row.commission_amount}`;
+        list.appendChild(li);
+      });
+    }
+
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session && session.user) {
+        currentUser = session.user;
+        document.getElementById("auth-box").style.display = "none";
+        document.getElementById("app-box").style.display = "block";
+        document.getElementById("active-company").textContent = currentUser.email;
+        loadBuilties();
+      }
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
